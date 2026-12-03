@@ -187,7 +187,11 @@ export function createProfileRouter({
       const verificationUrl = new URL('verify-email-change', `${env.APP_BASE_URL}/`);
       verificationUrl.searchParams.set('token', token);
       try {
-        await emailSender({ to: req.body.email, verificationUrl: verificationUrl.toString() });
+        await emailSender({
+          to: req.body.email,
+          verificationUrl: verificationUrl.toString(),
+          requestId: req.id,
+        });
       } catch (error) {
         await User.updateOne(
           { _id: user._id, emailChangeTokenHash: tokenHash },
