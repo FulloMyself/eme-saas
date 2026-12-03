@@ -1,0 +1,14 @@
+{
+  "name": "eme-saas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "EME Software — SaaS Core, QuoteFlow and StockFlow",
+  "workspaces": ["services/*", "apps/*", "packages/*"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:api": "npm run dev -w services/api",
+    "dev:quoteflow": "npm run dev -w apps/quoteflow",
+    "build:quoteflow": "npm run build -w apps/quoteflow",
+    "test": "npm test -w services/api"
+  }
+}

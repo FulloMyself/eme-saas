@@ -1,0 +1,12 @@
+# ADR-004: Server-side sessions in HttpOnly cookies
+- **Date:** 3 December 2026
+- **Status:** Proposed — needs your review before production
+- **Decision:**
+  - Opaque 256-bit random session token in an `HttpOnly`, `SameSite=Lax`, `Secure` (production) cookie.
+  - Only the SHA-256 hash of the token is stored (`sessions` collection); sessions can be revoked instantly (logout, later: password reset).
+  - CSRF: state-changing requests must carry an allow-listed `Origin` (or `Referer`) plus SameSite=Lax. Webhooks are mounted before this check and use signatures instead.
+  - Passwords: bcrypt (bcryptjs), cost 12, max 72 bytes (bcrypt limit). Login timing is equalised for unknown emails.
+  - Auth endpoints rate-limited (20 per 15 min per IP).
+  - Tenant context: `X-Tenant-Id` header is a selector only; an active membership is required on every request.
+- **Not yet done:** email verification, password reset, session rotation, per-account lockout, 2FA.
+- **Consequences:** One DB read per request for the session. Fine at MVP scale; cache later if needed.
