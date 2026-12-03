@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: eme-quoteflow
+    name: eme-saas
     runtime: node
     plan: free
     buildCommand: npm ci --include=dev && npm run build:quoteflow && npm prune --omit=dev
