@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+z.config({ jitless: true })
+
 export const loginSchema = z.object({
   email: z.string().trim().email(),
   password: z.string().min(12),
