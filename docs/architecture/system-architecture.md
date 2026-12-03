@@ -738,6 +738,14 @@ designed to avoid duplicate sends.
 
 ## 13. Environments and deployment
 
+### Current QuoteFlow deployment direction
+
+The initial deployment uses one Render Node Web Service from the monorepo root. The build compiles the React/Vite app, and Express serves the resulting static files and API from one origin. This keeps the current HTTP-only, secure cookie session same-origin and avoids cross-origin authentication for the pilot. `render.yaml` contains the Blueprint; production secrets are configured in Render, not committed.
+
+The frontend has a manual GitHub Pages workflow for a later migration. GitHub Pages project paths require a Vite base path and SPA fallback. Before switching the live frontend, use a custom domain arrangement that keeps the frontend and API same-site, allowlist the frontend origin in the API, and test credentialed CORS/cookie behavior. The default `github.io` frontend and `onrender.com` API are cross-site and may be affected by third-party-cookie blocking.
+
+The Render Free plan is a pilot option, not an uptime commitment; choose an always-on plan before production launch.
+
 Maintain separate environments:
 
   -----------------------------------------------------------------------

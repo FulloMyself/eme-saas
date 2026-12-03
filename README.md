@@ -22,9 +22,11 @@ The portfolio README defines direction; this file records the current implementa
 - Tenant users can update personal details, change login email after Resend verification, and securely record an immutable South African ID number; workspace owners/admins manage shared business details and the write-once CIPC registration number
 - Customer records are managed by tenant users and are not login accounts; records support contact details, legal names, and billing/delivery addresses
 - Shared API client, types and request validation packages
+- Render Blueprint for a same-origin full-stack pilot; production frontend assets are served by the API service
+- Manual GitHub Pages workflow with project-site base-path and SPA fallback support for a later frontend migration
 
 ## Not yet built
-Password reset, live subscription checkout/payment gateways, approved plan prices and enforced entitlements, public share links, business logo upload, StockFlow, production deployment and launch operations.
+Password reset, live subscription checkout/payment gateways, approved plan prices and enforced entitlements, public share links, business logo upload, StockFlow, and production launch operations.
 
 ## Run it
 ```bash
@@ -44,8 +46,13 @@ Set `APP_BASE_URL` to the public QuoteFlow URL; production email verification li
 `MONGODB_URI` must point to a replica set (MongoDB Atlas already is; for local use `mongod --replSet rs0` then `rs.initiate()`), because registration and Admin seeding use transactions.
 Billing plan seeding is idempotent and only creates missing, unpublished definitions. To apply, first review the dry-run count, then pass the exact count with `--apply --confirm-missing=<count>`. The trial backfill is also dry-run by default; only run it against production after reviewing the eligible workspace count and fingerprint and receiving explicit approval. Apply with `npm run backfill:tenant-trials -w services/api -- --apply --confirm-count=<count> --confirm-hash=<fingerprint>`. The backfill assigns one 14-day trial only to non-closed workspaces without a current QuoteFlow subscription; it does not change existing subscriptions.
 
+## Deployment direction
+The root `render.yaml` defines one Render Web Service that builds the QuoteFlow frontend and serves it with the API on the same origin. This preserves the current secure cookie-session flow. Render supplies `RENDER_EXTERNAL_URL`, which is used for the app URL and allowed origin. The Blueprint keeps database and platform credentials out of source; configure `MONGODB_URI` and `PLATFORM_ADMIN_EMAILS` in Render, and configure Resend and the stable ID-encryption key there when ready. The Free plan is suitable for a pilot but may spin down after inactivity.
+
+The manual `Prepare QuoteFlow for GitHub Pages` workflow is a future frontend option. It builds with the project-site base path (default `/eme-saas/`) and SPA `404.html` fallback. Before running it, set the `VITE_API_BASE_URL` repository variable and plan a custom domain shared by the frontend and API; default `github.io` and `onrender.com` hosts are cross-site, and browser cookie restrictions can prevent sign-in. Set `VITE_BASE_PATH` to `/` if Pages later uses a custom domain at the site root.
+
 ## Test status
-- API unit tests: 34 passing, including South African ID validation/encryption, email delivery behavior, trial/grace expiry, paused tenant API access and multi-page catalogue PDF generation.
+- API unit tests: 38 passing, including credentialed CORS, Render environment configuration, full-stack SPA serving, South African ID validation/encryption, email delivery behavior, trial/grace expiry, paused tenant API access and multi-page catalogue PDF generation.
 - QuoteFlow invoice, partial/final payment, overpayment rejection and PDF download smoke-tested against the configured MongoDB replica set; temporary test records were removed.
 - Integration coverage includes profile permissions, locked identity/CIPC data, email verification, customer addresses, platform billing initialization, tenant access, catalogue PDF selection/isolation and non-mutating plan requests. Execution remains blocked at `mongodb-memory-server` startup while its MongoDB binary downloads; those integration cases did not execute in this environment.
 - QuoteFlow frontend production build and lint: passing.

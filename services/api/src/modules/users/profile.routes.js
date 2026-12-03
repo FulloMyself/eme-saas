@@ -184,7 +184,7 @@ export function createProfileRouter({
       user.emailChangeExpiresAt = expiresAt;
       await user.save();
 
-      const verificationUrl = new URL('/verify-email-change', env.APP_BASE_URL);
+      const verificationUrl = new URL('verify-email-change', `${env.APP_BASE_URL}/`);
       verificationUrl.searchParams.set('token', token);
       try {
         await emailSender({ to: req.body.email, verificationUrl: verificationUrl.toString() });

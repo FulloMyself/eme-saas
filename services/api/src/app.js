@@ -1,8 +1,10 @@
 import express from 'express';
+import path from 'node:path';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import { requestId } from './middleware/requestId.js';
+import { cors } from './middleware/cors.js';
 import { originCheck } from './middleware/originCheck.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { createAuthenticate } from './middleware/authenticate.js';
@@ -23,7 +25,7 @@ import { Subscription } from './modules/billing/subscription.model.js';
 import { createProfileRouter } from './modules/users/profile.routes.js';
 import { sendEmailChangeVerification } from './modules/users/email-delivery.js';
 
-export function createApp({ env, enableRateLimit = true, emailSender }) {
+export function createApp({ env, enableRateLimit = true, emailSender, frontendDist }) {
   const app = express();
   app.disable('x-powered-by');
   if (env.trustProxy) app.set('trust proxy', 1);
@@ -31,6 +33,7 @@ export function createApp({ env, enableRateLimit = true, emailSender }) {
   app.use(requestId);
   app.use(helmet());
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+  app.use(cors(env.clientOrigins));
 
   // Provider webhooks (PayFast/Paystack) will be mounted HERE, before originCheck and
   // the JSON parser, because they need the raw body and use signatures instead of cookies.
@@ -79,6 +82,16 @@ export function createApp({ env, enableRateLimit = true, emailSender }) {
   app.use('/api/v1/quoteflow/quotations', authenticate, tenantContext, createQuotationsRouter());
   app.use('/api/v1/quoteflow/invoices', authenticate, tenantContext, createInvoicesRouter());
   app.use('/api/v1/quoteflow/dashboard', authenticate, tenantContext, createQuoteFlowDashboardRouter());
+
+  if (frontendDist) {
+    app.use(express.static(frontendDist, { index: false }));
+    app.use((req, res, next) => {
+      if (req.method !== 'GET' || req.path === '/api' || req.path.startsWith('/api/')) return next();
+      res.sendFile(path.join(frontendDist, 'index.html'), (error) => {
+        if (error) next(error);
+      });
+    });
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
