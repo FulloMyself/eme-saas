@@ -1,6 +1,6 @@
 name: Prepare QuoteFlow for GitHub Pages
 
-on:
+"on":
   workflow_dispatch:
 
 permissions:
