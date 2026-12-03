@@ -386,7 +386,6 @@ eme-saas/
 │   ├── deployment/
 │   └── scripts/
 │
-├── .env.example
 ├── .gitignore
 ├── package.json
 └── README.md

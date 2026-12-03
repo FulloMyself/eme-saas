@@ -259,7 +259,6 @@ eme-saas/
 ├── infrastructure/
 │   ├── deployment/
 │   └── scripts/
-├── .env.example
 ├── .gitignore
 ├── package.json
 └── README.md
@@ -763,8 +762,9 @@ Maintain separate environments:
 
 ### Environment variables
 
-Keep secrets outside source control. `.env.example` should contain
-variable names and safe placeholders only.
+Keep secrets outside source control. Configure environment variables in a
+local `.env` file or the deployment platform's secret manager; never commit
+real values.
 
 Likely configuration groups:
 

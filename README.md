@@ -31,7 +31,7 @@ Password reset, live subscription checkout/payment gateways, approved plan price
 ## Run it
 ```bash
 npm install
-cp .env.example services/api/.env      # edit MONGODB_URI
+# Create services/api/.env and configure MONGODB_URI
 # Set PLATFORM_ADMIN_EMAILS in services/api/.env to the EME administrator email(s)
 npm run seed:platform-admin -w services/api # set exactly one allowlisted email; prompts privately for password
 npm run seed:billing-plans -w services/api # dry run; add -- --apply --confirm-missing=<count> to create missing plans
