@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, Building2, Check, CreditCard, FileText, LayoutDashboard, LockKeyhole, LogOut, Mail, Package, Pencil, Plus, Settings, Share2, ShieldCheck, UserRound, Users, X } from 'lucide-react'
+import { ArrowRight, Building2, Check, CreditCard, Eye, EyeOff, FileText, LayoutDashboard, LockKeyhole, LogOut, Mail, Package, Pencil, Plus, Settings, Share2, ShieldCheck, UserRound, Users, X } from 'lucide-react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { apiRequest as api, downloadFile } from '@eme/api-client'
 import { loginSchema, registerSchema } from '@eme/shared-validation'
@@ -62,6 +62,42 @@ function Shell({ children, me, tenant, onLogout }: {
 
 function Notice({ error }: { error: Error | null }) {
   return error ? <p className="form-error" role="alert">{error.message}</p> : null
+}
+
+function PasswordField({ name, label, autoComplete, minLength }: {
+  name: string; label: string; autoComplete: string; minLength?: number
+}) {
+  const [visible, setVisible] = useState(false)
+  const inputId = `${name}-password-input`
+  const action = visible ? 'Hide' : 'Show'
+  const Icon = visible ? EyeOff : Eye
+
+  return (
+    <div className="password-field">
+      <label htmlFor={inputId}>{label}</label>
+      <div className="password-input-wrap">
+        <input
+          id={inputId}
+          name={name}
+          type={visible ? 'text' : 'password'}
+          autoComplete={autoComplete}
+          minLength={minLength}
+          required
+        />
+        <button
+          className="password-visibility-toggle"
+          type="button"
+          aria-label={`${action} ${label.toLowerCase()}`}
+          aria-controls={inputId}
+          aria-pressed={visible}
+          title={`${action} ${label.toLowerCase()}`}
+          onClick={() => setVisible((current) => !current)}
+        >
+          <Icon size={17} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  )
 }
 
 function EditModal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -1184,7 +1220,7 @@ function ProfilePage({ tenantId, role, onUserUpdated }: {
         </p>}
         <form className="settings-form compact" onSubmit={submitEmailChange}>
           <label>New email<input name="newEmail" type="email" required maxLength={254} autoComplete="email" /></label>
-          <label>Current password<input name="currentPassword" type="password" required autoComplete="current-password" /></label>
+          <PasswordField name="currentPassword" label="Current password" autoComplete="current-password" />
           <DataError error={requestEmailChange.error instanceof Error ? requestEmailChange.error : null} />
           {requestEmailChange.data && <p className="profile-success" role="status">
             Verification sent. Your login email will change after confirmation.
@@ -1417,7 +1453,12 @@ function Auth({ mode, onAuthenticated }: { mode: 'login' | 'register'; onAuthent
             {mode === 'register' && <label>Full name<input name="name" autoComplete="name" required /></label>}
             {mode === 'register' && <label>Business name<input name="businessName" autoComplete="organization" required /></label>}
             <label>Email<input name="email" type="email" autoComplete="email" required /></label>
-            <label>Password<input name="password" type="password" autoComplete={mode === 'login' ? 'current-password' : 'new-password'} minLength={12} required /></label>
+            <PasswordField
+              name="password"
+              label="Password"
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              minLength={12}
+            />
             {error && <p className="form-error" role="alert">{error}</p>}
             <button disabled={busy}>{busy ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}</button>
           </form>

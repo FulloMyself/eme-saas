@@ -304,6 +304,33 @@ main > section { width: min(100%, 1440px); margin: 0 auto; }
 .settings-form.compact { gap: 11px; margin-top: 12px; }
 .settings-form > label, .settings-fieldset > label { display: grid; min-width: 0; gap: 7px; color: #475569; font-size: 11px; font-weight: 750; }
 .settings-form input { width: 100%; min-width: 0; min-height: 40px; padding: 9px 11px; border: 1px solid #d5deea; border-radius: 8px; color: var(--ink); background: white; font-size: 12px; }
+.password-field { display: grid; min-width: 0; gap: 7px; color: #475569; font-size: 11px; font-weight: 750; }
+.password-input-wrap { position: relative; min-width: 0; }
+.password-input-wrap input { width: 100%; padding-right: 44px; }
+.password-input-wrap .password-visibility-toggle {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  transform: translateY(-50%);
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  color: #64748b;
+  background: transparent;
+  box-shadow: none;
+}
+.password-input-wrap .password-visibility-toggle:hover:not(:disabled) {
+  transform: translateY(-50%);
+  color: var(--ink);
+  background: #f1f5f9;
+  box-shadow: none;
+}
+.settings-form .password-input-wrap input { padding-right: 44px; }
+.auth-panel .password-input-wrap input { padding-right: 44px; }
 .settings-form input:focus { border-color: #60a5fa; outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, .1); }
 .settings-form input:read-only { color: #64748b; background: #f8fafc; }
 .settings-form .primary-button { min-height: 38px; justify-self: start; padding: 8px 13px; border: 1px solid var(--blue); border-radius: 8px; color: white; background: var(--blue); font-size: 11px; font-weight: 800; }
