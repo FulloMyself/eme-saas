@@ -18,6 +18,7 @@ type Invoice = {
 const money = (minor: number, currency = 'ZAR') =>
   new Intl.NumberFormat('en-ZA', { style: 'currency', currency }).format(minor / 100)
 const copyrightYear = new Date().getFullYear()
+const publicAsset = (path: string) => `${import.meta.env.BASE_URL}${path}`
 
 function Shell({ children, me, tenant, onLogout }: {
   children: ReactNode; me: Me; tenant: Membership; onLogout: () => void
@@ -38,7 +39,7 @@ function Shell({ children, me, tenant, onLogout }: {
     <div className="app-shell">
       <aside>
         <Link className="brand" to="/">
-          <img className="brand-mark" src="/favicon.svg" alt="" />
+          <img className="brand-mark" src={publicAsset('favicon.svg')} alt="" />
           <span>EME QuoteFlow</span>
         </Link>
         <div className="tenant-name">{tenant.tenantName}</div>
@@ -105,11 +106,11 @@ function PublicHeader() {
     <header className="public-header">
       <div className="public-header-inner">
         <Link to="/" className="public-logo-link" aria-label="QuoteFlow home">
-          <img src="/quoteflow-logo.svg" alt="QuoteFlow by Established Media And Enterprises" />
+          <img src={publicAsset('quoteflow-logo.svg')} alt="QuoteFlow by Established Media And Enterprises" />
         </Link>
         <nav className="public-nav" aria-label="Main navigation">
-          <a href="/#features">Features</a>
-          <a href="/#how-it-works">How it works</a>
+          <a href={`${import.meta.env.BASE_URL}#features`}>Features</a>
+          <a href={`${import.meta.env.BASE_URL}#how-it-works`}>How it works</a>
         </nav>
         <div className="public-actions">
           <Link className="public-login" to="/login">Sign in</Link>
@@ -124,7 +125,7 @@ function PublicFooter() {
   return (
     <footer className="public-footer">
       <div className="public-footer-inner">
-        <Link to="/" className="footer-brand"><img src="/favicon.svg" alt="" /><span>QuoteFlow</span></Link>
+        <Link to="/" className="footer-brand"><img src={publicAsset('favicon.svg')} alt="" /><span>QuoteFlow</span></Link>
         <p>An Established Media And Enterprises product.</p>
         <small>© {copyrightYear} Established Media And Enterprises</small>
       </div>
@@ -155,7 +156,7 @@ function LandingPage() {
             <div className="preview-glow" />
             <div className="preview-window">
               <div className="preview-topbar">
-                <div className="preview-brand"><img src="/favicon.svg" alt="" /><span>QuoteFlow</span></div>
+                <div className="preview-brand"><img src={publicAsset('favicon.svg')} alt="" /><span>QuoteFlow</span></div>
                 <span className="preview-live"><i /> Workspace preview</span>
               </div>
               <div className="preview-content">
@@ -1478,7 +1479,7 @@ export default function App() {
     if (subscriptionPausedWorkspace) {
       return (
         <div className="workspace-access">
-          <img src="/quoteflow-logo.svg" alt="QuoteFlow by Established Media And Enterprises" />
+          <img src={publicAsset('quoteflow-logo.svg')} alt="QuoteFlow by Established Media And Enterprises" />
           <h1>Subscription access paused</h1>
           <p>Your {subscriptionPausedWorkspace.subscription?.planName ?? 'QuoteFlow'} subscription is {subscriptionPausedWorkspace.subscription?.status.replace('_', ' ')}. Contact Established Media And Enterprises for assistance or renewal.</p>
           <BillingPage tenantId={subscriptionPausedWorkspace.tenantId} />
@@ -1488,7 +1489,7 @@ export default function App() {
     }
     return (
       <div className="workspace-access">
-        <img src="/quoteflow-logo.svg" alt="QuoteFlow by Established Media And Enterprises" />
+        <img src={publicAsset('quoteflow-logo.svg')} alt="QuoteFlow by Established Media And Enterprises" />
         <h1>{unavailableWorkspace ? 'Workspace access paused' : 'No workspace available'}</h1>
         <p>{unavailableWorkspace
           ? `Access to ${unavailableWorkspace.tenantName} is ${unavailableWorkspace.tenantStatus}. Contact Established Media And Enterprises for assistance.`

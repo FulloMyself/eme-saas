@@ -39,7 +39,7 @@ function PlatformLayout({ me, onLogout }: {
     <div className="app-shell platform-shell">
       <aside>
         <Link className="brand" to="/">
-          <img className="brand-mark" src="/favicon.svg" alt="" />
+          <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
           <span>EME Platform</span>
         </Link>
         <div className="tenant-name">PLATFORM ADMIN</div>
