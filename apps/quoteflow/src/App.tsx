@@ -8,6 +8,7 @@ import { apiRequest as api, downloadFile } from '@eme/api-client'
 import { loginSchema, registerSchema } from '@eme/shared-validation'
 import type { CatalogueItem, Customer, CustomerAddress, Me, Membership, Quotation, QuoteFlowDashboard, TenantBilling, TenantBillingPlan, TenantProfile, UserProfile } from '@eme/shared-types'
 import PlatformAdminPortal from './PlatformAdmin'
+import DemoPage from './Demo'
 type Page<T> = { data: T[]; meta: { total: number; page: number; limit: number } }
 type Invoice = {
   id: string; quotationId?: string; invoiceNumber: string; status: string
@@ -149,6 +150,7 @@ function PublicHeader() {
           <a href={`${import.meta.env.BASE_URL}#how-it-works`}>How it works</a>
         </nav>
         <div className="public-actions">
+          <Link className="public-login" to="/demo">Explore demo</Link>
           <Link className="public-login" to="/login">Sign in</Link>
           <Link className="public-button" to="/register">Create workspace <ArrowRight size={16} /></Link>
         </div>
@@ -184,6 +186,7 @@ function LandingPage() {
             </p>
             <div className="hero-actions">
               <Link className="hero-primary" to="/register">Create your workspace <ArrowRight size={17} /></Link>
+              <Link className="hero-secondary" to="/demo">Explore the demo</Link>
               <Link className="hero-secondary" to="/login">Sign in</Link>
             </div>
             <p className="hero-note"><Check size={15} /> Built for the everyday admin behind getting paid.</p>
@@ -1480,8 +1483,9 @@ export default function App() {
   const navigate = useNavigate()
 
   useEffect(() => {
+    if (location.pathname === '/demo') return
     api<Me>('/api/v1/auth/me').then(setMe).catch(() => setMe(null)).finally(() => setChecking(false))
-  }, [])
+  }, [location.pathname])
 
   async function logout() {
     await api('/api/v1/auth/logout', { method: 'POST' })
@@ -1489,6 +1493,7 @@ export default function App() {
     setMe(null)
   }
 
+  if (location.pathname === '/demo') return <DemoPage />
   if (checking) return <div className="loading">Loading QuoteFlow…</div>
   if (location.pathname === '/verify-email-change') {
     return <EmailChangeVerificationPage onVerified={(email) => {
